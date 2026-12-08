@@ -109,7 +109,6 @@ function EncerrarJornada() {
       await supabase.from("viagens").update({
         data_chegada: new Date().toISOString(),
         km_chegada: Number(kmChegada),
-        km_percorrido: percorrido,
         observacoes: obs || null,
       }).eq("id", viagem.id);
 

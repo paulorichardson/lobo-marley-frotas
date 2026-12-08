@@ -108,7 +108,6 @@ function AbastecimentoPage() {
         km_atual: Number(kmAtual),
         litros: Number(litros),
         valor_litro: Number(valorLitro),
-        valor_total: Number(total),
         combustivel,
         posto: posto || null,
         comprovante_url: compUrl,

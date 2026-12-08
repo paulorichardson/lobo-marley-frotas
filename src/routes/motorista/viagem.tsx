@@ -99,7 +99,6 @@ function ViagemPage() {
         .from("viagens")
         .update({
           km_chegada: Number(kmChegada),
-          km_percorrido: kmPercorrido,
           data_chegada: new Date().toISOString(),
         })
         .eq("id", viagem.id);
