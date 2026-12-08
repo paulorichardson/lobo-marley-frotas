@@ -38,6 +38,7 @@ export type Database = {
           veiculo_id: string | null
           via_qrcode: boolean
         }
+        ComputedFields: never
         Insert: {
           bem_descricao?: string | null
           bem_identificacao?: string | null
@@ -57,7 +58,7 @@ export type Database = {
           observacoes?: string | null
           posto?: string | null
           valor_litro: number
-          valor_total?: number | null
+          valor_total?: never
           veiculo_id?: string | null
           via_qrcode?: boolean
         }
@@ -80,7 +81,7 @@ export type Database = {
           observacoes?: string | null
           posto?: string | null
           valor_litro?: number
-          valor_total?: number | null
+          valor_total?: never
           veiculo_id?: string | null
           via_qrcode?: boolean
         }
@@ -135,6 +136,7 @@ export type Database = {
           valores_antes: Json | null
           valores_depois: Json | null
         }
+        ComputedFields: never
         Insert: {
           acao: string
           contrato_id?: string | null
@@ -185,6 +187,7 @@ export type Database = {
           tipo: string
           veiculo_id: string
         }
+        ComputedFields: never
         Insert: {
           agua_ok?: boolean
           aprovado_por?: string | null
@@ -282,6 +285,7 @@ export type Database = {
           url_arquivo: string
           usuario_upload: string | null
         }
+        ComputedFields: never
         Insert: {
           contrato_id?: string | null
           criado_em?: string
@@ -331,6 +335,7 @@ export type Database = {
           unidade_id: string | null
           valor_global: number | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           atualizado_em?: string
@@ -406,6 +411,7 @@ export type Database = {
           valor: number
           veiculo_id: string
         }
+        ComputedFields: never
         Insert: {
           comprovante_url?: string | null
           criado_em?: string
@@ -493,6 +499,7 @@ export type Database = {
           telefone: string | null
           valor_mensal: number | null
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           bairro?: string | null
@@ -578,6 +585,7 @@ export type Database = {
           valor_taxa: number | null
           valor_total: number | null
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           criado_em?: string
@@ -681,6 +689,7 @@ export type Database = {
           user_id: string | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           aceitou_dados_bancarios?: boolean
           aceitou_termos?: boolean
@@ -777,6 +786,7 @@ export type Database = {
           responsavel: string | null
           telefone: string | null
         }
+        ComputedFields: never
         Insert: {
           agencia?: string | null
           ativo?: boolean
@@ -822,12 +832,12 @@ export type Database = {
           assinatura_responsavel_path: string | null
           assinatura_vistoriador_path: string | null
           atualizado_em: string
-          avarias: Json
-          checklist: Json
+          avarias: NonNullable<Json>
+          checklist: NonNullable<Json>
           criado_em: string
           data_vistoria: string
           empresa_id: string | null
-          fotos: Json
+          fotos: NonNullable<Json>
           id: string
           km_registrado: number | null
           local_vistoria: string | null
@@ -839,16 +849,17 @@ export type Database = {
           veiculo_id: string
           vistoriador_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assinatura_responsavel_path?: string | null
           assinatura_vistoriador_path?: string | null
           atualizado_em?: string
-          avarias?: Json
-          checklist?: Json
+          avarias?: NonNullable<Json>
+          checklist?: NonNullable<Json>
           criado_em?: string
           data_vistoria?: string
           empresa_id?: string | null
-          fotos?: Json
+          fotos?: NonNullable<Json>
           id?: string
           km_registrado?: number | null
           local_vistoria?: string | null
@@ -864,12 +875,12 @@ export type Database = {
           assinatura_responsavel_path?: string | null
           assinatura_vistoriador_path?: string | null
           atualizado_em?: string
-          avarias?: Json
-          checklist?: Json
+          avarias?: NonNullable<Json>
+          checklist?: NonNullable<Json>
           criado_em?: string
           data_vistoria?: string
           empresa_id?: string | null
-          fotos?: Json
+          fotos?: NonNullable<Json>
           id?: string
           km_registrado?: number | null
           local_vistoria?: string | null
@@ -892,6 +903,7 @@ export type Database = {
           quantidade: number
           valor_unitario: number
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           descricao: string
@@ -982,6 +994,7 @@ export type Database = {
           valor_previsto: number | null
           veiculo_id: string
         }
+        ComputedFields: never
         Insert: {
           aprovado_admin_id?: string | null
           aprovado_nome?: string | null
@@ -1165,6 +1178,7 @@ export type Database = {
           telefone: string | null
           vinculo: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           atualizado_em?: string
@@ -1214,6 +1228,7 @@ export type Database = {
           tipo: string
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           id?: string
@@ -1254,6 +1269,7 @@ export type Database = {
           perfil: string | null
           usuario_id: string | null
         }
+        ComputedFields: never
         Insert: {
           acao: string
           criado_em?: string
@@ -1298,6 +1314,7 @@ export type Database = {
           tipo_servico: string
           valor_aplicado: number
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           id?: string
@@ -1340,6 +1357,7 @@ export type Database = {
           pago_por: string | null
           valor: number
         }
+        ComputedFields: never
         Insert: {
           comprovante_url?: string | null
           criado_em?: string
@@ -1413,6 +1431,7 @@ export type Database = {
           nome: string
           telefone: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           atualizado_em?: string
@@ -1461,6 +1480,7 @@ export type Database = {
           urgencia: string
           veiculo_id: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           criado_em?: string
@@ -1565,6 +1585,7 @@ export type Database = {
           telefone: string | null
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           atualizado_em?: string
@@ -1638,6 +1659,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -1663,6 +1685,7 @@ export type Database = {
           url: string
           veiculo_id: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           empresa_id?: string | null
@@ -1756,6 +1779,7 @@ export type Database = {
           vencimento_licenciamento: string | null
           vencimento_seguro: string | null
         }
+        ComputedFields: never
         Insert: {
           ano_fabricacao?: number | null
           ano_modelo?: number | null
@@ -1885,6 +1909,7 @@ export type Database = {
           observacoes: string | null
           veiculo_id: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           data_chegada?: string | null
@@ -1894,7 +1919,7 @@ export type Database = {
           finalidade?: string | null
           id?: string
           km_chegada?: number | null
-          km_percorrido?: number | null
+          km_percorrido?: never
           km_saida?: number | null
           motorista_id: string
           observacoes?: string | null
@@ -1909,7 +1934,7 @@ export type Database = {
           finalidade?: string | null
           id?: string
           km_chegada?: number | null
-          km_percorrido?: number | null
+          km_percorrido?: never
           km_saida?: number | null
           motorista_id?: string
           observacoes?: string | null
@@ -1990,6 +2015,7 @@ export type Database = {
           valor_previsto: number | null
           veiculo_id: string | null
         }
+        ComputedFields: never
         Insert: {
           aprovado_nome?: string | null
           aprovado_por?: string | null
@@ -2132,6 +2158,7 @@ export type Database = {
           ticket: string | null
           valor_litro: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "abastecimentos_empresa_id_fkey"
@@ -2155,6 +2182,7 @@ export type Database = {
           secretaria: string | null
           setor_veiculo: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "veiculos_empresa_id_fkey"
@@ -2167,12 +2195,12 @@ export type Database = {
       }
     }
     Functions: {
-      get_empresa_id: { Args: never; Returns: string }
+      get_empresa_id: { Args: Record<PropertyKey, never>; Returns: string }
       get_my_roles: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["app_role"][]
       }
-      get_perfil: { Args: never; Returns: string }
+      get_perfil: { Args: Record<PropertyKey, never>; Returns: string }
       has_any_role: {
         Args: {
           _roles: Database["public"]["Enums"]["app_role"][]
@@ -2209,12 +2237,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2238,11 +2266,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2263,11 +2291,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2288,11 +2316,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2305,11 +2333,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
