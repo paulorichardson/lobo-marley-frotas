@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import {
   maskCNPJ, maskCEP, maskPhone, isValidCNPJ, lookupCNPJ, lookupCEP,
 } from "@/lib/br-validators";
+import { FILTRO_LISTA_OPERACIONAL } from "@/lib/frota-revisada";
 
 const TIPOS = [
   { value: "secretaria", label: "Secretaria" },
@@ -49,6 +50,7 @@ interface Veiculo {
   marca: string;
   modelo: string;
   unidade_id: string | null;
+  controle_frota_situacao: "locado_excluido" | "fora_circulacao" | "pendente" | null;
 }
 
 export function UnidadesSection({ empresaId }: { empresaId: string }) {
@@ -63,7 +65,7 @@ export function UnidadesSection({ empresaId }: { empresaId: string }) {
     setLoading(true);
     const [u, v] = await Promise.all([
       supabase.from("unidades").select("*").eq("empresa_id", empresaId).order("nome"),
-      supabase.from("veiculos").select("id, placa, marca, modelo, unidade_id").eq("empresa_id", empresaId).order("placa"),
+      supabase.from("veiculos").select("id, placa, marca, modelo, unidade_id, controle_frota_situacao").eq("empresa_id", empresaId).or(FILTRO_LISTA_OPERACIONAL).order("placa"),
     ]);
     if (u.error) toast.error(u.error.message);
     setUnidades((u.data ?? []) as Unidade[]);
@@ -516,6 +518,9 @@ function VincularVeiculos({
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium">{v.placa}</p>
                 <p className="text-xs text-muted-foreground truncate">{v.marca} {v.modelo}</p>
+                {v.controle_frota_situacao === "fora_circulacao" && (
+                  <p className="text-xs font-medium text-destructive">Fora de circulação</p>
+                )}
               </div>
               {u ? (
                 <Badge variant="outline" className="text-[10px]">

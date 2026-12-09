@@ -19,6 +19,11 @@ import { FaturamentoClienteSection } from "@/components/admin/FaturamentoCliente
 import { UnidadesSection } from "@/components/admin/UnidadesSection";
 import { GerarRascunhoNFModal } from "@/components/admin/GerarRascunhoNFModal";
 import { FileText } from "lucide-react";
+import { FrotaRelacaoRevisada } from "@/components/veiculos/FrotaRelacaoRevisada";
+import {
+  FILTRO_LISTA_OPERACIONAL,
+  type RelacaoRevisadaItem,
+} from "@/lib/frota-revisada";
 
 export const Route = createFileRoute("/admin/clientes/$empresaId")({
   head: () => ({ meta: [{ title: "Cliente — Lobo Marley" }] }),
@@ -36,20 +41,31 @@ function ClienteDetalhe() {
   const [empresa, setEmpresa] = useState<any>(null);
   const [usuarios, setUsuarios] = useState<any[]>([]);
   const [veiculos, setVeiculos] = useState<any[]>([]);
+  const [relacaoRevisada, setRelacaoRevisada] = useState<RelacaoRevisadaItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState(false);
   const [openRascunho, setOpenRascunho] = useState(false);
 
   async function load() {
     setLoading(true);
-    const [e, u, v] = await Promise.all([
+    const [e, u, v, r] = await Promise.all([
       supabase.from("empresas").select("*").eq("id", empresaId).maybeSingle(),
       supabase.from("perfis").select("id, nome, email, ativo").eq("empresa_id", empresaId),
-      supabase.from("veiculos").select("id, placa, marca, modelo, status").eq("empresa_id", empresaId),
+      supabase
+        .from("veiculos")
+        .select("id, placa, marca, modelo, status, controle_frota_situacao")
+        .eq("empresa_id", empresaId)
+        .or(FILTRO_LISTA_OPERACIONAL),
+      supabase
+        .from("frota_relacao_revisada")
+        .select("*")
+        .eq("empresa_id", empresaId)
+        .order("ordem"),
     ]);
     setEmpresa(e.data);
     setUsuarios(u.data ?? []);
     setVeiculos(v.data ?? []);
+    setRelacaoRevisada((r.data ?? []) as RelacaoRevisadaItem[]);
     setLoading(false);
   }
   useEffect(() => { load(); }, [empresaId]);
@@ -112,7 +128,9 @@ function ClienteDetalhe() {
             <Network className="w-3.5 h-3.5 mr-1" /> Unidades
           </TabsTrigger>
           <TabsTrigger value="usuarios">Usuários ({usuarios.length})</TabsTrigger>
-          <TabsTrigger value="veiculos">Veículos ({veiculos.length})</TabsTrigger>
+          <TabsTrigger value="veiculos">
+            Veículos ({relacaoRevisada.length > 0 ? relacaoRevisada.length : veiculos.length})
+          </TabsTrigger>
           <TabsTrigger value="faturamento">
             <Receipt className="w-3.5 h-3.5 mr-1" /> Faturamento
           </TabsTrigger>
@@ -147,24 +165,26 @@ function ClienteDetalhe() {
         </TabsContent>
 
         <TabsContent value="veiculos">
-          <Card className="divide-y">
-            {veiculos.length === 0
-              ? <div className="p-6 text-sm text-muted-foreground text-center">Nenhum veículo.</div>
-              : veiculos.map((v) => (
-                <Link
-                  key={v.id}
-                  to="/gestor/veiculos/$veiculoId"
-                  params={{ veiculoId: v.id }}
-                  className="p-3 flex items-center gap-3 hover:bg-accent/10 transition"
-                >
-                  <div className="flex-1">
-                    <p className="font-medium">{v.placa}</p>
-                    <p className="text-xs text-muted-foreground">{v.marca} {v.modelo}</p>
-                  </div>
-                  <Badge variant="outline">{v.status}</Badge>
-                </Link>
-              ))}
-          </Card>
+          {relacaoRevisada.length > 0 ? (
+            <Tabs defaultValue="revisada" className="space-y-4">
+              <TabsList className="flex-wrap h-auto">
+                <TabsTrigger value="revisada">
+                  Relação revisada ({relacaoRevisada.length})
+                </TabsTrigger>
+                <TabsTrigger value="operacional">
+                  Cadastro operacional ({veiculos.length})
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="revisada">
+                <FrotaRelacaoRevisada registros={relacaoRevisada} />
+              </TabsContent>
+              <TabsContent value="operacional">
+                <ListaOperacionalCliente veiculos={veiculos} />
+              </TabsContent>
+            </Tabs>
+          ) : (
+            <ListaOperacionalCliente veiculos={veiculos} />
+          )}
         </TabsContent>
 
         <TabsContent value="faturamento" className="space-y-4">
@@ -200,6 +220,34 @@ function ClienteDetalhe() {
         empresaCnpj={empresa?.cnpj ?? null}
       />
     </div>
+  );
+}
+
+function ListaOperacionalCliente({ veiculos }: { veiculos: any[] }) {
+  return (
+    <Card className="divide-y">
+      {veiculos.length === 0
+        ? <div className="p-6 text-sm text-muted-foreground text-center">Nenhum veículo.</div>
+        : veiculos.map((v) => (
+          <Link
+            key={v.id}
+            to="/gestor/veiculos/$veiculoId"
+            params={{ veiculoId: v.id }}
+            className="p-3 flex items-center gap-3 hover:bg-accent/10 transition"
+          >
+            <div className="flex-1">
+              <p className="font-medium">{v.placa}</p>
+              <p className="text-xs text-muted-foreground">{v.marca} {v.modelo}</p>
+            </div>
+            {v.controle_frota_situacao === "fora_circulacao" && (
+              <Badge variant="outline" className="border-destructive/40 text-destructive">
+                Fora de circulação
+              </Badge>
+            )}
+            <Badge variant="outline">{v.status}</Badge>
+          </Link>
+        ))}
+    </Card>
   );
 }
 

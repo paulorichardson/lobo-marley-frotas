@@ -90,6 +90,7 @@ function NovoLaudo() {
       .from("veiculos")
       .select("id, placa, marca, modelo, cor, chassi, renavam, km_atual")
       .eq("empresa_id", empresaId)
+      .is("controle_frota_situacao", null)
       .order("placa")
       .then(({ data }) => setVeiculos(data ?? []));
   }, [empresaId]);

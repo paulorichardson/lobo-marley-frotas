@@ -6,8 +6,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { Loader2, Save, Search } from "lucide-react";
 import { toast } from "sonner";
+import { FILTRO_LISTA_OPERACIONAL } from "@/lib/frota-revisada";
 
-type V = { id: string; placa: string; marca: string; modelo: string; motorista_id: string | null; empresa_id: string | null };
+type V = { id: string; placa: string; marca: string; modelo: string; motorista_id: string | null; empresa_id: string | null; controle_frota_situacao: "locado_excluido" | "fora_circulacao" | "pendente" | null };
 type M = { id: string; nome: string; empresa_id: string | null };
 
 export function VincularMotoristasModal({ open, onClose, onSaved }: { open: boolean; onClose: () => void; onSaved: () => void }) {
@@ -23,7 +24,7 @@ export function VincularMotoristasModal({ open, onClose, onSaved }: { open: bool
     (async () => {
       setLoading(true);
       const [v, p, r] = await Promise.all([
-        supabase.from("veiculos").select("id, placa, marca, modelo, motorista_id, empresa_id").order("placa"),
+        supabase.from("veiculos").select("id, placa, marca, modelo, motorista_id, empresa_id, controle_frota_situacao").or(FILTRO_LISTA_OPERACIONAL).order("placa"),
         supabase.from("perfis").select("id, nome, empresa_id").eq("ativo", true).order("nome"),
         supabase.from("user_roles").select("user_id, role").eq("role", "motorista"),
       ]);
@@ -106,6 +107,9 @@ export function VincularMotoristasModal({ open, onClose, onSaved }: { open: bool
                       <td className="p-2">
                         <p className="font-mono font-bold">{v.placa}</p>
                         <p className="text-xs text-muted-foreground">{v.marca} {v.modelo}</p>
+                        {v.controle_frota_situacao === "fora_circulacao" && (
+                          <p className="text-xs font-medium text-destructive">Fora de circulação</p>
+                        )}
                       </td>
                       <td className="p-2 text-muted-foreground">
                         {atual ? nomePor(atual) : <span className="text-warning">— sem motorista —</span>}

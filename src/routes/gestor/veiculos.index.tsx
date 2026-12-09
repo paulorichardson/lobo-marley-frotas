@@ -11,12 +11,19 @@ import {
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, Search, AlertCircle, User as UserIcon, Link2 } from "lucide-react";
 import { CATEGORIAS, STATUS_VEICULO, statusBadgeVariant, veiculoTemAlerta } from "@/lib/veiculo-constants";
 import { StorageImage } from "@/components/veiculos/StorageImage";
 import { VeiculoForm } from "@/components/veiculos/VeiculoForm";
 import { VincularMotoristasModal } from "@/components/veiculos/VincularMotoristasModal";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
+import { FrotaRelacaoRevisada } from "@/components/veiculos/FrotaRelacaoRevisada";
+import {
+  FILTRO_LISTA_OPERACIONAL,
+  type RelacaoRevisadaItem,
+} from "@/lib/frota-revisada";
 
 export const Route = createFileRoute("/gestor/veiculos/")({
   head: () => ({ meta: [{ title: "Veículos — Lobo Marley" }] }),
@@ -37,11 +44,15 @@ interface VeiculoRow {
   vencimento_ipva: string | null;
   vencimento_seguro: string | null;
   setor: string | null;
+  controle_frota_situacao: "locado_excluido" | "fora_circulacao" | "pendente" | null;
 }
 
 function ListaVeiculos() {
   const navigate = useNavigate();
+  const { empresaId, loading: authLoading } = useAuth();
   const [veiculos, setVeiculos] = useState<VeiculoRow[]>([]);
+  const [relacaoRevisada, setRelacaoRevisada] = useState<RelacaoRevisadaItem[]>([]);
+  const [visao, setVisao] = useState("revisada");
   const [motoristas, setMotoristas] = useState<Record<string, string>>({});
   const [busca, setBusca] = useState("");
   const [statusFiltro, setStatusFiltro] = useState<string>("todos");
@@ -55,9 +66,20 @@ function ListaVeiculos() {
     setLoading(true);
     const { data } = await supabase
       .from("veiculos")
-      .select("id, placa, marca, modelo, status, categoria, km_atual, motorista_id, foto_principal_url, vencimento_licenciamento, vencimento_ipva, vencimento_seguro, setor")
+      .select("id, placa, marca, modelo, status, categoria, km_atual, motorista_id, foto_principal_url, vencimento_licenciamento, vencimento_ipva, vencimento_seguro, setor, controle_frota_situacao")
+      .or(FILTRO_LISTA_OPERACIONAL)
       .order("criado_em", { ascending: false });
     setVeiculos((data ?? []) as VeiculoRow[]);
+    if (empresaId) {
+      const { data: relacao } = await supabase
+        .from("frota_relacao_revisada")
+        .select("*")
+        .eq("empresa_id", empresaId)
+        .order("ordem");
+      setRelacaoRevisada((relacao ?? []) as RelacaoRevisadaItem[]);
+    } else {
+      setRelacaoRevisada([]);
+    }
     const ids = Array.from(new Set((data ?? []).map((v) => v.motorista_id).filter(Boolean))) as string[];
     if (ids.length) {
       const { data: perfis } = await supabase.from("perfis").select("id, nome").in("id", ids);
@@ -68,7 +90,9 @@ function ListaVeiculos() {
     setLoading(false);
   }
 
-  useEffect(() => { carregar(); }, []);
+  useEffect(() => {
+    if (!authLoading) carregar();
+  }, [empresaId, authLoading]);
 
   const setoresDisponiveis = useMemo(() => {
     const set = new Set<string>();
@@ -92,18 +116,45 @@ function ListaVeiculos() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">Veículos</h1>
-          <p className="text-sm text-muted-foreground">{filtrados.length} de {veiculos.length} veículo(s)</p>
+          <p className="text-sm text-muted-foreground">
+            {relacaoRevisada.length > 0 && visao === "revisada"
+              ? `${relacaoRevisada.length} registro(s) na relação revisada`
+              : `${filtrados.length} de ${veiculos.length} veículo(s) no cadastro operacional`}
+          </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setVincularOpen(true)}>
-            <Link2 className="w-4 h-4 mr-2" /> 🔗 Vincular Motoristas
-          </Button>
-          <Button onClick={() => setNovoOpen(true)}>
-            <Plus className="w-4 h-4 mr-2" /> Novo veículo
-          </Button>
-        </div>
+        {(relacaoRevisada.length === 0 || visao === "operacional") && (
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setVincularOpen(true)}>
+              <Link2 className="w-4 h-4 mr-2" /> 🔗 Vincular Motoristas
+            </Button>
+            <Button onClick={() => setNovoOpen(true)}>
+              <Plus className="w-4 h-4 mr-2" /> Novo veículo
+            </Button>
+          </div>
+        )}
       </header>
 
+      <Tabs
+        value={relacaoRevisada.length > 0 ? visao : "operacional"}
+        onValueChange={setVisao}
+        className="space-y-4"
+      >
+        {relacaoRevisada.length > 0 && (
+          <TabsList className="flex-wrap h-auto">
+            <TabsTrigger value="revisada">
+              Relação revisada ({relacaoRevisada.length})
+            </TabsTrigger>
+            <TabsTrigger value="operacional">
+              Cadastro operacional ({veiculos.length})
+            </TabsTrigger>
+          </TabsList>
+        )}
+        {relacaoRevisada.length > 0 && (
+          <TabsContent value="revisada">
+            <FrotaRelacaoRevisada registros={relacaoRevisada} />
+          </TabsContent>
+        )}
+        <TabsContent value="operacional" className="space-y-6">
       {(() => {
         const semMot = veiculos.filter((v) => !v.motorista_id).length;
         return semMot > 0 ? (
@@ -181,8 +232,15 @@ function ListaVeiculos() {
                       )}
                     </div>
                     <p className="text-sm text-muted-foreground">{v.marca} {v.modelo}</p>
-                    <div className="flex items-center justify-between gap-2 pt-1">
-                      <Badge variant="outline" className={cn("text-xs", badge.className)}>{badge.label}</Badge>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <div className="flex flex-wrap gap-1.5">
+                        <Badge variant="outline" className={cn("text-xs", badge.className)}>{badge.label}</Badge>
+                        {v.controle_frota_situacao === "fora_circulacao" && (
+                          <Badge variant="outline" className="text-xs border-destructive/40 text-destructive">
+                            Fora de circulação
+                          </Badge>
+                        )}
+                      </div>
                       <span className="text-xs text-muted-foreground">{Number(v.km_atual).toLocaleString("pt-BR")} km</span>
                     </div>
                     {v.setor && (
@@ -199,6 +257,8 @@ function ListaVeiculos() {
           })}
         </div>
       )}
+        </TabsContent>
+      </Tabs>
 
       <VincularMotoristasModal
         open={vincularOpen}

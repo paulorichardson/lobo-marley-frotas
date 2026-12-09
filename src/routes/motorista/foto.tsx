@@ -44,6 +44,7 @@ function EnviarFoto() {
   useEffect(() => {
     if (!user) return;
     supabase.from("veiculos").select("id,placa,modelo").eq("motorista_id", user.id)
+      .is("controle_frota_situacao", null)
       .then(({ data }) => setVeiculos(data ?? []));
   }, [user]);
 

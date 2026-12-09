@@ -103,6 +103,7 @@ function IniciarJornada() {
       .from("veiculos")
       .select("id,placa,modelo,marca,km_atual,status,foto_principal_url")
       .eq("motorista_id", user.id)
+      .is("controle_frota_situacao", null)
       .order("placa")
       .then(({ data }) => setVeiculos((data ?? []) as any));
   }, [user]);

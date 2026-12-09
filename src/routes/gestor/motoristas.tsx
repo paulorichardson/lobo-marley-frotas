@@ -98,7 +98,8 @@ function MotoristasPage() {
     const { data: vs } = await supabase
       .from("veiculos")
       .select("id, placa, marca, modelo, motorista_id")
-      .eq("empresa_id", empresaId);
+      .eq("empresa_id", empresaId)
+      .is("controle_frota_situacao", null);
     setVeiculos((vs ?? []) as VeiculoSimples[]);
 
     // stats do mês (km via abastecimentos km_atual maior que primeiro do mês — aproximação)

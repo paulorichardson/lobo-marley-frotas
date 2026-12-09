@@ -40,6 +40,7 @@ export function VeiculoPlacaSearch({ onSelect, selected, required }: Props) {
       const { data } = await supabase
         .from("veiculos")
         .select("id, placa, modelo, marca, cor, km_atual, motorista_id, empresa_id, foto_principal_url")
+        .is("controle_frota_situacao", null)
         .ilike("placa", `%${norm}%`)
         .limit(1);
       setLoading(false);

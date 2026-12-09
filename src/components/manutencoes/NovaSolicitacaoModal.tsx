@@ -112,6 +112,7 @@ export function NovaSolicitacaoModal({ open, onClose, onCreated }: Props) {
     const { data } = await supabase
       .from("veiculos")
       .select("id, placa, modelo, marca, km_atual, foto_principal_url")
+      .is("controle_frota_situacao", null)
       .order("placa");
     setVeiculos((data ?? []) as any);
   }

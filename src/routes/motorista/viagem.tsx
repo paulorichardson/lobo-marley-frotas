@@ -46,6 +46,7 @@ function ViagemPage() {
       .from("veiculos")
       .select("id, km_atual")
       .eq("motorista_id", user.id)
+      .is("controle_frota_situacao", null)
       .limit(1)
       .maybeSingle()
       .then(({ data }) => {

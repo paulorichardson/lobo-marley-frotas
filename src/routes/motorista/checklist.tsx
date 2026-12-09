@@ -66,6 +66,7 @@ function ChecklistPage() {
       .from("veiculos")
       .select("id")
       .eq("motorista_id", user.id)
+      .is("controle_frota_situacao", null)
       .limit(1)
       .maybeSingle()
       .then(({ data }) => {

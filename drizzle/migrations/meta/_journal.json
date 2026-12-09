@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796825964388,
+      "tag": "0000_controle_frota_revisado",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796826190057,
+      "tag": "0001_restringir_acesso_frota_revisada",
+      "breakpoints": true
+    }
+  ]
+}
